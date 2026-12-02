@@ -1,0 +1,375 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>全息仓交互与研发说明 V4.0</title><style>body{margin:40px auto;max-width:1100px;padding:0 24px;font:15px/1.85 -apple-system,"Microsoft YaHei",sans-serif;color:#24314a}h1{color:#274ed2}h2{border-bottom:2px solid #e4eafb;padding-bottom:10px;margin-top:40px;font-size:21px}table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.7;margin:20px 0}th,td{border:1px solid #dce3f0;padding:10px;text-align:left;vertical-align:top}th{background:#edf2fd}pre{background:#f1f4fa;padding:20px;overflow:auto}button{background:#4267fa;color:white;border:0;border-radius:8px;padding:10px 20px;cursor:pointer}@media print{body{margin:0;max-width:none;font-size:10pt}button{display:none}h2{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}}</style><button onclick="print()">打印 / 保存为 PDF</button><h1>全息仓新增功能 · 交互与研发说明</h1>
+<p>版本 V4.0 ｜ 2026-10-23 ｜ 配套文件：holo-cabin-prototype.html</p>
+<h2>1. 本版功能结构</h2>
+<p>手机小程序设置三个并列 tab，顺序固定为：定制数字人、官方模板、换装。定制数字人页直接展示已有生成记录和绑定操作；官方模板页独立展示模板与绑定操作；换装页展示适配服装。语言切换采用页面标题栏右侧的小入口，点击后弹出中文 / English 选择框。删除拍照和多媒体入口，不增加多媒体管理、上传、播放或翻页的手机操作页面。</p>
+<p>多媒体联动仅调整硬件：左上角小屏显示数字人，数字人说话时，右侧内容区同步呈现其讲解内容。内容可为文本、图片、视频或 PPT。右侧并非独立菜单或另一台设备，指全息仓大屏中位于小屏右侧的可用展示区域，最终像素坐标由硬件屏幕安全区确定。</p>
+<p>原型左侧是小程序，中央是硬件，右侧是评审状态面板。“模拟数字人讲解、下一段讲解、模拟断网”等按钮仅供评审演示，不属于手机小程序或硬件正式交互入口。</p>
+<h2>2. 页面与布局</h2>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>功能与呈现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>手机标题栏</td>
+<td>全息仓控制、设备连接状态、中文 / English 小入口</td>
+</tr>
+<tr>
+<td>手机功能页</td>
+<td>定制数字人、官方模板、换装三个并列页签；无语言 tab、拍照入口或多媒体入口</td>
+</tr>
+<tr>
+<td>定制数字人页</td>
+<td>展示已有生成记录、待机 / 思考 / 说话三态预览、绑定到设备</td>
+</tr>
+<tr>
+<td>官方模板页</td>
+<td>独立展示官方模板及三态预览、绑定到设备；不放在定制数字人页内作为二级切换</td>
+</tr>
+<tr>
+<td>换装页</td>
+<td>后台配置的适配服装、当前选中状态、点击即发送换装指令</td>
+</tr>
+<tr>
+<td>硬件默认态</td>
+<td>左上角小屏显示“换装、语言、多媒体联动”三个入口，仅展示；大屏显示默认数字人</td>
+</tr>
+<tr>
+<td>硬件讲解态</td>
+<td>绑定 IP 后，左上角小屏显示当前 IP，右侧为讲解内容区，数字人与内容可同时看到</td>
+</tr>
+<tr>
+<td>硬件换装态</td>
+<td>小屏轮播服装，大屏展示当前数字人及选择的衣装；退出换装：已绑定恢复讲解布局，未绑定恢复默认功能展示</td>
+</tr>
+<tr>
+<td>硬件内容区</td>
+<td>文本可单独呈现；图片 / 视频 / PPT 与对应文本同时呈现，避免只有画面没有讲解文字</td>
+</tr>
+</tbody></table>
+<p>硬件默认状态的小屏展示“换装、语言、多媒体联动”三个入口，无拍照入口；这些入口仅作功能介绍，不响应触摸、点击或语音跳转，所有实际控制仍从手机或既有硬件讲解业务发起。默认态大屏显示数字人。换装期间小屏切换为服装轮播；绑定 IP 后切换为小屏数字人、右侧讲解内容布局。</p>
+<h2>3. 交互规则</h2>
+<table>
+<thead>
+<tr>
+<th>操作或事件</th>
+<th>手机反馈</th>
+<th>硬件小屏</th>
+<th>硬件右侧 / 大屏</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>默认状态 / 未绑定 IP</td>
+<td>保留三个 tab 和语言小入口</td>
+<td>展示换装、语言、多媒体联动，仅展示不可点击</td>
+<td>大屏默认数字人</td>
+</tr>
+<tr>
+<td>点击页内语言小入口</td>
+<td>弹出简体中文 / English，当前语言打勾</td>
+<td>不变</td>
+<td>不变</td>
+</tr>
+<tr>
+<td>选择另一种语言</td>
+<td>同步中；应用成功后关闭弹层并更新界面</td>
+<td>数字人后续讲解使用所选语种</td>
+<td>同步更新文本、字幕及有对应语言版本的素材</td>
+</tr>
+<tr>
+<td>语言成功</td>
+<td>中文提示“当前已替换成中文语言”；英文提示“Language switched to English”</td>
+<td>硬件同步显示同语种成功提示</td>
+<td>同语种内容，不混用旧语言文本</td>
+</tr>
+<tr>
+<td>进入换装页</td>
+<td>展示有效服装，当前衣装选中</td>
+<td>首套立即展示，随后每 3 秒循环轮播</td>
+<td>切回大屏数字人，保留当前衣装</td>
+</tr>
+<tr>
+<td>点击新服装</td>
+<td>同步中；收到应用回执后更新选中态</td>
+<td>按原顺序继续轮播</td>
+<td>数字人更新为选中衣装</td>
+</tr>
+<tr>
+<td>点击当前服装</td>
+<td>不重复发指令</td>
+<td>不变</td>
+<td>不变</td>
+</tr>
+<tr>
+<td>返回定制数字人 / 官方模板页</td>
+<td>退出换装</td>
+<td>已绑定恢复 IP 待机；未绑定恢复三个展示入口</td>
+<td>已绑定恢复讲解内容；未绑定恢复默认大屏数字人</td>
+</tr>
+<tr>
+<td>模板 / 生成记录绑定成功</td>
+<td>标记已绑定，留在原绑定页</td>
+<td>装载对应 IP 及三态资源</td>
+<td>显示就绪文本，等待硬件讲解事件</td>
+</tr>
+<tr>
+<td>硬件收到文本讲解事件</td>
+<td>手机无需新增操作或跳转</td>
+<td>说话态、播放对应语音</td>
+<td>显示当前讲解文本</td>
+</tr>
+<tr>
+<td>硬件收到图片讲解事件</td>
+<td>无操作</td>
+<td>按讲解时间轴说话</td>
+<td>展示图片及对应讲解文本</td>
+</tr>
+<tr>
+<td>硬件收到视频讲解事件</td>
+<td>无操作</td>
+<td>与视频共用时间轴</td>
+<td>播放对应视频并显示文本</td>
+</tr>
+<tr>
+<td>硬件收到 PPT 讲解事件</td>
+<td>无操作</td>
+<td>播放当前页讲解</td>
+<td>显示对应页和讲解文本，页码由内容事件驱动</td>
+</tr>
+<tr>
+<td>讲解结束 / 暂停</td>
+<td>不新增手机播放按钮</td>
+<td>转待机 / 停止语音</td>
+<td>保留最后文本和画面；视频暂停</td>
+</tr>
+</tbody></table>
+<p>定制数字人和官方模板之间切换仅改变手机内容列表，不发送硬件模式切换指令，不中断当前讲解。两类资源的绑定状态按来源及资源 ID 区分，禁止相同列表序号被误标为同一已绑定对象。</p>
+<p>同一时刻一条有效讲解会话。新讲解事件替换旧会话前，停止旧语音、旧视频及页面定时器，避免叠音与串画面。图片 / 视频 / PPT 必须有明确的对应讲解内容，禁止仅按文件列表独立随机轮播。</p>
+<h2>4. 换装与讲解的优先级</h2>
+<p>保留原有换装要求：进入换装，小屏展示衣装轮播，大屏展示数字人换装。因此换装期间不同时展示常态讲解布局。</p>
+<p>建议规则：进入换装时暂停硬件当前讲解，保留会话与最后内容；换装期间收到新讲解只缓存最新有效会话，退出换装后等待用户正常触发或硬件业务触发，不自动突然出声。服装、绑定 IP、统一语言跨页面保留。</p>
+<p>语言切换不改变所处页面或布局。若正在讲解，暂停旧语言语音，成功后呈现新语言文本，并等待下一次讲解触发。本期原型采用此暂停规则。自动从对应时间点继续新语言讲解如需支持，需另行确认双语时间轴对齐方式。</p>
+<h2>5. 硬件内容联动契约（建议）</h2>
+<p>沿用既有后台 / 数字人对话或内容编排服务，由硬件接收内容事件并渲染；本次不新增手机素材管理系统，也不定义新的用户发起讲解入口。正式讲解沿用项目已有触发方式，原型以评审按钮模拟。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>sessionId / utteranceId / sequence</td>
+<td>讲解会话、段落、递增序号；用于去重和丢弃过期事件</td>
+</tr>
+<tr>
+<td>avatarId / language</td>
+<td>数字人及 zh-CN / en-US 语言</td>
+</tr>
+<tr>
+<td>contentType</td>
+<td>text / image / video / ppt</td>
+</tr>
+<tr>
+<td>text / audioUrl</td>
+<td>当前段落文字与语音，可接入既有 TTS</td>
+</tr>
+<tr>
+<td>mediaUrl / assetVersion / hash</td>
+<td>图片或视频资源地址、版本与校验值</td>
+</tr>
+<tr>
+<td>slideIndex / slideUrls</td>
+<td>PPT 当前页码及后台转换后的页面</td>
+</tr>
+<tr>
+<td>startAt / positionMs / durationMs</td>
+<td>统一起点、进度及实际时长</td>
+</tr>
+<tr>
+<td>eventType</td>
+<td>PREPARE / START / PAUSE / RESUME / SEEK / END / ERROR</td>
+</tr>
+</tbody></table>
+<pre><code class="language-json">{
+  &quot;sessionId&quot;: &quot;narration-001&quot;,
+  &quot;utteranceId&quot;: &quot;segment-004&quot;,
+  &quot;sequence&quot;: 4,
+  &quot;avatarId&quot;: &quot;ip-001&quot;,
+  &quot;language&quot;: &quot;zh-CN&quot;,
+  &quot;eventType&quot;: &quot;START&quot;,
+  &quot;contentType&quot;: &quot;ppt&quot;,
+  &quot;text&quot;: &quot;这一页介绍双屏协同。&quot;,
+  &quot;audioUrl&quot;: &quot;&lt;已鉴权的音频资源地址&gt;&quot;,
+  &quot;slideIndex&quot;: 0,
+  &quot;slideUrls&quot;: [&quot;&lt;后台转换的第1页图片地址&gt;&quot;],
+  &quot;startAt&quot;: 0,
+  &quot;durationMs&quot;: 8000
+}
+</code></pre>
+<p>硬件先完成语音与画面预加载，再统一开始。小屏数字人说话态与实际音频区间一致，右侧内容按相同时间轴切换。建议初始同步目标 ≤200ms，需硬件实测确认。无语音区间小屏转待机，不能持续播放与内容不符的说话动画。</p>
+<p>文本过长时按讲解段落分段呈现并随事件更新，超出安全区滚动 / 翻段规则由硬件端实施；禁止溢出遮挡数字人。硬件用独立布局渲染小屏数字人和右侧内容，不将整个小程序画面投屏。</p>
+<h2>6. 素材与服务端要求</h2>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>正式接入要求</th>
+<th>本原型</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>文本</td>
+<td>双语文本、段落、时间轴；无媒体时可独立显示</td>
+<td>一段中英文示例</td>
+</tr>
+<tr>
+<td>图片</td>
+<td>尺寸、URL、版本、展示时长、对应讲解段落</td>
+<td>代码绘制示意画面</td>
+</tr>
+<tr>
+<td>视频</td>
+<td>硬件可解码格式、真实时长、进度同步、对应讲解；默认禁原声以避免叠音</td>
+<td>时间轴动效，非真实视频</td>
+</tr>
+<tr>
+<td>PPT</td>
+<td>后台转换为逐页图片或渲染视频；每页配讲解段落和时间轴</td>
+<td>一页预渲染式示意，不解析真实 PPT</td>
+</tr>
+<tr>
+<td>IP</td>
+<td>待机 / 思考 / 说话资源、模型版本、可用语种</td>
+<td>两组示意 IP</td>
+</tr>
+<tr>
+<td>服装</td>
+<td>衣装 ID、双语名称、预览、排序、启停、适配 IP、资源版本</td>
+<td>四套示例，每 3 秒轮播</td>
+</tr>
+</tbody></table>
+<p>原型自动演示每 8 秒切换一种内容，顺序为文本 → 图片 → 视频 → PPT，仅用于快速看清四种效果。正式硬件必须根据实际讲解事件、真实音频与媒体时长驱动，不采用固定 8 秒轮播。浏览器语音为近似演示，不保证与示例时长对齐。</p>
+<h2>7. 手机控制与异常处理</h2>
+<p>手机只需要沿用 / 扩展查询设备状态、获取适配服装、设置模式、换装、切语言、绑定 IP 等能力。建议指令：SET_MODE、SET_OUTFIT、SET_LANGUAGE、BIND_IP。手机不增加 SET_MEDIA、PLAY、PAUSE、STOP、SEEK_SLIDE 等面向用户的媒体控制功能。</p>
+<p>指令携带 commandId、设备 ID、会话 ID、expectedStateVersion，服务端鉴权、按 commandId 幂等。accepted 只表示收到，必须 applied 后显示成功。两屏不能同时应用时回滚并报错，禁止手机先显示已成功。</p>
+<table>
+<thead>
+<tr>
+<th>异常</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>设备离线</td>
+<td>禁止新控制指令，暂停讲解，保留当前 IP、衣装、语言与画面</td>
+</tr>
+<tr>
+<td>连接恢复</td>
+<td>获取设备真实快照，不自动继续播放，不用手机默认值覆盖设备</td>
+</tr>
+<tr>
+<td>指令失败</td>
+<td>保留之前状态，提示同步失败，可手动重试</td>
+</tr>
+<tr>
+<td>超时结果未知</td>
+<td>查询真实设备状态，不直接当成功或连续重发；建议 8 秒进入待确认</td>
+</tr>
+<tr>
+<td>服装空 / 不适配</td>
+<td>空态或禁用，小屏恢复默认入口展示（已绑定则恢复 IP）；不播放空白轮播</td>
+</tr>
+<tr>
+<td>无英文资源</td>
+<td>禁用或明确失败，不能半屏英文半屏中文仍报成功</td>
+</tr>
+<tr>
+<td>素材失败</td>
+<td>暂停本段语音，右侧显示失败提示并保留文字；允许后续有效段落继续</td>
+</tr>
+<tr>
+<td>PPT 转换失败</td>
+<td>不播放损坏页面，保留文本并报告资源错误</td>
+</tr>
+<tr>
+<td>过期 / 重复讲解事件</td>
+<td>按会话、段落和 sequence 去重，不覆盖新画面</td>
+</tr>
+<tr>
+<td>换装期间收到讲解</td>
+<td>按第4节缓存与暂停规则处理，不抢占换装界面</td>
+</tr>
+</tbody></table>
+<p>原型实现单次失败、离线拦截、离线暂停和快速指令锁定。权限、真实回执、资源转换、媒体解码、字音口型与设备持久化需正式工程接入。</p>
+<h2>8. 验收用例</h2>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>操作</th>
+<th>预期</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>V4-00</td>
+<td>初次打开 / 恢复初始，尝试点击小屏</td>
+<td>左上角展示换装、语言、多媒体联动，均不响应操作；大屏展示数字人</td>
+</tr>
+<tr>
+<td>V4-01</td>
+<td>检查手机功能区</td>
+<td>三个页签依次为定制数字人、官方模板、换装，无拍照、多媒体、语言 tab</td>
+</tr>
+<tr>
+<td>V4-02</td>
+<td>点击标题栏语言小入口</td>
+<td>弹层切语言，页面及布局不跳转；手机硬件提示同步</td>
+</tr>
+<tr>
+<td>V4-03</td>
+<td>官方模板 / 生成记录绑定 IP</td>
+<td>留在绑定页，小屏展示正确 IP，右侧就绪</td>
+</tr>
+<tr>
+<td>V4-04</td>
+<td>模拟文本讲解</td>
+<td>小屏说话，右侧展示对应文字</td>
+</tr>
+<tr>
+<td>V4-05</td>
+<td>模拟图片 / 视频 / PPT 讲解</td>
+<td>对应画面和文字在右侧，小屏持续可见</td>
+</tr>
+<tr>
+<td>V4-06</td>
+<td>暂停 / 结束讲解</td>
+<td>语音与画面统一暂停，小屏转待机</td>
+</tr>
+<tr>
+<td>V4-07</td>
+<td>进入换装并选择服装</td>
+<td>小屏衣装轮播，大屏数字人更新，轮播不自动换装</td>
+</tr>
+<tr>
+<td>V4-08</td>
+<td>退出换装</td>
+<td>已绑定：恢复 IP 与讲解区，不自动出声；未绑定：恢复三个功能展示入口</td>
+</tr>
+<tr>
+<td>V4-09</td>
+<td>指令失败 / 断网</td>
+<td>保留已生效状态；不报假成功，不继续讲解</td>
+</tr>
+<tr>
+<td>V4-10</td>
+<td>内容事件重复、过期、资源失败（正式联调）</td>
+<td>不串画面，文字可兜底，不叠音</td>
+</tr>
+</tbody></table>
+<h2>9. 文件使用</h2>
+<p>直接用浏览器打开 holo-cabin-prototype.html，无需安装。交互说明 HTML 支持打印或保存 PDF，压缩包同时提供 Markdown 源稿。</p>
+<p>正式开发前需确认：硬件右侧展示区的实际安全坐标、现有讲解事件来源、素材格式与双语资源、换装期间讲解优先级。原型是可交互需求演示，不包含固件、真实后台或小程序工程。</p>
+</html>
